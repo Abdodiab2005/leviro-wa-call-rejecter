@@ -41,7 +41,9 @@ function validateInputNumber(inputStr) {
   // 2. Otherwise, check using google-libphonenumber
   const cleanNumber = cleanInput.replace(/[\s\-\(\)\+]/g, "").split("@")[0];
   try {
-    const numberToParse = cleanInput.startsWith("+") ? cleanInput : "+" + cleanNumber;
+    const numberToParse = cleanInput.startsWith("+")
+      ? cleanInput
+      : "+" + cleanNumber;
     const parsedNumber = phoneUtil.parse(numberToParse, "ZZ");
     return phoneUtil.isValidNumber(parsedNumber);
   } catch (e) {
@@ -168,12 +170,17 @@ async function connectToWhatsApp() {
           callerJid = call.callerPn;
         } else if (call.from.endsWith("@lid")) {
           try {
-            const pn = await sock.signalRepository.lidMapping.getPNForLID(call.from);
+            const pn = await sock.signalRepository.lidMapping.getPNForLID(
+              call.from,
+            );
             if (pn) {
               callerJid = pn;
             }
           } catch (err) {
-            console.error(`[Call] Error resolving LID mapping for ${call.from}:`, err);
+            console.error(
+              `[Call] Error resolving LID mapping for ${call.from}:`,
+              err,
+            );
           }
         }
 
@@ -189,14 +196,19 @@ async function connectToWhatsApp() {
           continue;
         }
 
-        console.log(`[Call] Rejecting call from: ${callerJid} (LID: ${call.from})...`);
+        console.log(
+          `[Call] Rejecting call from: ${callerJid} (LID: ${call.from})...`,
+        );
 
         await sock.rejectCall(call.id, call.from);
 
         await new Promise((resolve) => setTimeout(resolve, 1000));
 
         await sock.sendMessage(call.from, {
-          text: "Sorry, this account is only for automated responses and does not accept voice or video calls.",
+          text: `العربية:
+أهلاً بك! لتسجيل طلبك بشكل صحيح، يرجى إرساله في رسالة أو (ريكورد). الرقم لا يستقبل مكالمات، وسيتم الرد عليك مباشرة عند بدء ساعات العمل أو في أقرب فرصة.
+English:
+Welcome! To log your request correctly, please send it via text or voice note. This number does not accept calls, and we will reply as soon as working hours start or at the earliest opportunity.`,
         });
       }
     }
@@ -223,7 +235,8 @@ async function connectToWhatsApp() {
           // Normalize input (strip spaces, dashes, brackets, and + sign)
           const cleanInput = inputNumber.replace(/[\s\-\(\)\+]/g, "");
           const myPhone = myJid ? myJid.split("@")[0].replace(/\D/g, "") : "";
-          const isSelf = myPhone && (cleanInput === myPhone || cleanInput.includes(myPhone));
+          const isSelf =
+            myPhone && (cleanInput === myPhone || cleanInput.includes(myPhone));
 
           // Validate phone number format
           if (!validateInputNumber(cleanInput)) {
@@ -254,9 +267,14 @@ async function connectToWhatsApp() {
         const inputNumber = text.replace("!removeExcept ", "").trim();
         if (inputNumber) {
           const isAll = inputNumber.toLowerCase() === "all";
-          const cleanInput = isAll ? "all" : inputNumber.replace(/[\s\-\(\)\+]/g, "");
+          const cleanInput = isAll
+            ? "all"
+            : inputNumber.replace(/[\s\-\(\)\+]/g, "");
           const myPhone = myJid ? myJid.split("@")[0].replace(/\D/g, "") : "";
-          const isSelf = !isAll && myPhone && (cleanInput === myPhone || cleanInput.includes(myPhone));
+          const isSelf =
+            !isAll &&
+            myPhone &&
+            (cleanInput === myPhone || cleanInput.includes(myPhone));
 
           if (!isAll) {
             // Validate phone number format for removal if not "all"
@@ -314,16 +332,24 @@ async function connectToWhatsApp() {
               text: "✅ Call rejecter has been ENABLED. Incoming calls from non-whitelisted numbers will be rejected.",
             });
           } catch (err) {
-            await sock.sendMessage(from, { text: `❌ Failed to enable call rejecter: ${err.message}` });
+            await sock.sendMessage(from, {
+              text: `❌ Failed to enable call rejecter: ${err.message}`,
+            });
           }
-        } else if (action === "disable" || action === "off" || action === "false") {
+        } else if (
+          action === "disable" ||
+          action === "off" ||
+          action === "false"
+        ) {
           try {
             await setRejectEnabled(false);
             await sock.sendMessage(from, {
               text: "⚠️ Call rejecter has been DISABLED. Incoming calls will ring normally.",
             });
           } catch (err) {
-            await sock.sendMessage(from, { text: `❌ Failed to disable call rejecter: ${err.message}` });
+            await sock.sendMessage(from, {
+              text: `❌ Failed to disable call rejecter: ${err.message}`,
+            });
           }
         } else if (action === "status") {
           try {
@@ -332,7 +358,9 @@ async function connectToWhatsApp() {
               text: `ℹ️ Call rejecter is currently: *${enabled ? "ENABLED ✅" : "DISABLED ⚠️"}*`,
             });
           } catch (err) {
-            await sock.sendMessage(from, { text: `❌ Failed to get rejecter status: ${err.message}` });
+            await sock.sendMessage(from, {
+              text: `❌ Failed to get rejecter status: ${err.message}`,
+            });
           }
         }
       } else if (text.trim() === "!reject") {
@@ -344,7 +372,9 @@ async function connectToWhatsApp() {
             text: `🔄 Call rejecter has been toggled. It is now *${next ? "ENABLED ✅" : "DISABLED ⚠️"}*.`,
           });
         } catch (err) {
-          await sock.sendMessage(from, { text: `❌ Failed to toggle call rejecter: ${err.message}` });
+          await sock.sendMessage(from, {
+            text: `❌ Failed to toggle call rejecter: ${err.message}`,
+          });
         }
       }
     }
@@ -470,7 +500,9 @@ export async function setRejectEnabled(enabled) {
     );
   }
   await authState.setRejectEnabled(enabled);
-  console.log(`[Config] Call rejecter is now: ${enabled ? "ENABLED" : "DISABLED"}`);
+  console.log(
+    `[Config] Call rejecter is now: ${enabled ? "ENABLED" : "DISABLED"}`,
+  );
 }
 
 export { startWhatsApp };
