@@ -1,5 +1,5 @@
 import sqlite3 from "sqlite3";
-import { initAuthCreds, BufferJSON, proto } from "baileys";
+import { initAuthCreds, BufferJSON, proto, jidNormalizedUser } from "baileys";
 
 /**
  * Custom authentication state provider that stores auth credentials and keys in a SQLite database.
@@ -42,13 +42,22 @@ export const useSQLiteAuthState = async (dbPath, sessionId = "default") => {
     });
   };
 
+  // Normalizes a phone number or JID into the single canonical form used as the
+  // whitelist primary key. WhatsApp hands us JIDs that carry a device suffix
+  // ("123:4@s.whatsapp.net", "987:2@lid"); jidNormalizedUser strips it so a
+  // number whitelisted once matches every device that number calls from.
   const normalizeJid = (jidOrPhone) => {
     if (typeof jidOrPhone !== "string") return "";
     const clean = jidOrPhone.trim();
-    if (!clean.includes("@")) {
-      return `${clean.replace(/\D/g, "")}@s.whatsapp.net`;
+    if (!clean) return "";
+
+    if (clean.includes("@")) {
+      return jidNormalizedUser(clean) || clean;
     }
-    return clean;
+
+    // Bare number: drop any device suffix, then keep digits only.
+    const digits = clean.split(":")[0].replace(/\D/g, "");
+    return digits ? `${digits}@s.whatsapp.net` : "";
   };
 
   // Ensure the tables exist

@@ -1,11 +1,11 @@
 # 🚫 WhatsApp Call Rejecter & SQLite Session Manager
 
 [![Node Version](https://img.shields.io/badge/node-%3E%3D20.0.0-blue.svg)](https://nodejs.org)
-[![Baileys Version](https://img.shields.io/badge/baileys-v7.0.0--rc13-green.svg)](https://github.com/WhiskeySockets/Baileys)
+[![Baileys Version](https://img.shields.io/badge/baileys-v7.0.0--rc14-green.svg)](https://github.com/WhiskeySockets/Baileys)
 [![Database](https://img.shields.io/badge/database-SQLite3-lightgrey.svg)](https://www.sqlite.org)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-An automated WhatsApp voice and video call rejecter built with **Baileys rc13**, featuring persistent **SQLite3 authentication state storage**, auto-reconnection logic, and a whitelisting system for call exceptions.
+An automated WhatsApp voice and video call rejecter built with **Baileys rc14**, featuring persistent **SQLite3 authentication state storage**, auto-reconnection logic, and a whitelisting system for call exceptions.
 
 > [!NOTE]
 > This project implements a custom SQLite session store. It eliminates the need for storing thousands of scattered JSON files for Baileys auth state and wraps them in a single, robust database.
@@ -14,7 +14,7 @@ An automated WhatsApp voice and video call rejecter built with **Baileys rc13**,
 
 ## ✨ Features
 
-- **🚀 Baileys rc13 Core:** Built on top of the latest `@whiskeysockets/baileys` rc13 codebase.
+- **🚀 Baileys rc14 Core:** Built on top of the latest `baileys` v7 release candidate (`7.0.0-rc14`).
 - **🗄️ SQLite Auth Storage:** Multi-session credentials and key storage consolidated inside a single SQLite database (`session.db`).
 - **🔁 Reliable Reconnect System:** Exponential backoff auto-reconnection with exact delays: **5s, 10s, 15s, 20s, 25s**.
 - **🚪 Logout Cleanup:** Automatically intercepts logged-out states, drops the session from the database, closes database connections, and shuts down the process.
@@ -58,6 +58,13 @@ npm start
 Runs the server with Node watch mode to auto-restart on changes:
 ```bash
 npm run dev
+```
+
+### Baileys Logging
+Baileys' own logger is silenced by default. Set `LOG_LEVEL` to surface it when debugging a
+connection or session problem:
+```bash
+LOG_LEVEL=warn npm start   # or: debug, trace
 ```
 
 ## 💬 Chat Commands
