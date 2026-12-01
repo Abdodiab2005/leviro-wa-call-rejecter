@@ -3,6 +3,7 @@ import pino from "pino";
 import path from "path";
 import { fileURLToPath } from "url";
 import { useSQLiteAuthState } from "./sqlite-auth.js";
+import { resolveWaVersion } from "./waVersion.js";
 import qrcode from "qrcode-terminal";
 import googleLibPhoneNumber from "google-libphonenumber";
 
@@ -82,8 +83,13 @@ async function connectToWhatsApp() {
 
   console.log("[WA] Connecting to WhatsApp...");
 
+  // The bundled Baileys version goes stale and WhatsApp answers it with 405.
+  const version = await resolveWaVersion();
+  if (isClosedPermanently) return; // closed while the version was fetched
+
   // Create the socket using Baileys rc13
   sock = makeWASocket({
+    version,
     auth: authState.state,
     logger: pino({ level: "silent" }), // Suppress noisy Baileys logging
     syncFullHistory: false,
